@@ -35,10 +35,46 @@ const MIME = {
 
 /* ===== DATA HELPERS ===== */
 
-// Ensure data directory and file exist
+const BACKUP_DIR = path.join(DATA_DIR, 'backups');
+
+// Ensure data directory and file exist, restoring from backup if necessary
 function ensureDataFile() {
   if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
-  if (!fs.existsSync(DATA_FILE)) fs.writeFileSync(DATA_FILE, '[]', 'utf-8');
+
+  let needsRestore = false;
+  if (!fs.existsSync(DATA_FILE)) {
+    needsRestore = true;
+  } else {
+    try {
+      const content = fs.readFileSync(DATA_FILE, 'utf-8').trim();
+      if (content === '' || content === '[]') {
+        needsRestore = true;
+      }
+    } catch {
+      needsRestore = true;
+    }
+  }
+
+  if (needsRestore) {
+    try {
+      if (fs.existsSync(BACKUP_DIR)) {
+        const files = fs.readdirSync(BACKUP_DIR);
+        const backupFiles = files.filter(f => f.startsWith('clients_backup_') && f.endsWith('.json'));
+        if (backupFiles.length > 0) {
+          // Sort descending to get the most recent one (alphanumeric sort works since timestamp is YYYYMMDD_HHMMSS)
+          backupFiles.sort((a, b) => b.localeCompare(a));
+          const latestBackup = path.join(BACKUP_DIR, backupFiles[0]);
+          const backupData = fs.readFileSync(latestBackup, 'utf-8');
+          fs.writeFileSync(DATA_FILE, backupData, 'utf-8');
+          console.log(`[Auto-Restore] Restaurado banco de dados a partir do backup: ${backupFiles[0]}`);
+          return;
+        }
+      }
+    } catch (err) {
+      console.error('[Auto-Restore] Erro ao tentar restaurar do backup:', err);
+    }
+    fs.writeFileSync(DATA_FILE, '[]', 'utf-8');
+  }
 }
 ensureDataFile();
 
@@ -50,8 +86,6 @@ function readClients() {
     return [];
   }
 }
-
-const BACKUP_DIR = path.join(DATA_DIR, 'backups');
 
 function writeClients(list) {
   fs.writeFileSync(DATA_FILE, JSON.stringify(list, null, 2), 'utf-8');
