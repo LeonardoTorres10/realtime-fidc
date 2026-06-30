@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Real Time FIDC — Cliente</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div id="header-logo"></div>
+  <div class="header-right">
+    <a href="dashboard.html" class="btn btn-ghost btn-sm" style="color:rgba(255,255,255,0.6)">
+      ← Voltar ao Painel
+    </a>
+  </div>
+</header>
+
+<main class="page-sm" style="padding-bottom:80px;">
+  <div class="page-head">
+    <div>
+      <div class="page-title" id="form-title">Novo Cliente</div>
+      <div class="page-subtitle" id="form-subtitle">Preencha os dados do cliente</div>
+    </div>
+  </div>
+
+  <form id="client-form">
+
+    <!-- 1. INFORMAÇÕES BÁSICAS -->
+    <div class="section-card">
+      <div class="section-card-head">
+        <div class="section-card-title">Informações Básicas</div>
+      </div>
+      <div class="section-card-body">
+        <div class="form-group span-2" style="margin-bottom:14px;">
+          <label class="form-label">Nome / Razão Social *</label>
+          <input class="form-control" type="text" id="nome" placeholder="Ex: EMPRESA EXEMPLO LTDA" required>
+        </div>
+        <div class="grid-3">
+          <div class="form-group mb-0">
+            <label class="form-label">CNPJ *</label>
+            <input class="form-control" type="text" id="cnpj" placeholder="00.000.000/0001-00" maxlength="18" required>
+          </div>
+          <div class="form-group mb-0">
+            <label class="form-label">Segmento</label>
+            <input class="form-control" type="text" id="segmento" placeholder="Ex: COM DE PNEUS">
+          </div>
+          <div class="form-group mb-0">
+            <label class="form-label">Fundação em</label>
+            <input class="form-control" type="text" id="fundacao" placeholder="DD/MM/AAAA" maxlength="10">
+          </div>
+          <div class="form-group mb-0">
+            <label class="form-label">Estado (UF)</label>
+            <select class="form-control" id="estado">
+              <option value="">Selecione</option>
+              <option>AC</option><option>AL</option><option>AP</option><option>AM</option>
+              <option>BA</option><option>CE</option><option>DF</option><option>ES</option>
+              <option>GO</option><option>MA</option><option>MT</option><option>MS</option>
+              <option>MG</option><option>PA</option><option>PB</option><option>PR</option>
+              <option>PE</option><option>PI</option><option>RJ</option><option>RN</option>
+              <option>RS</option><option>RO</option><option>RR</option><option>SC</option>
+              <option>SP</option><option>SE</option><option>TO</option>
+            </select>
+          </div>
+          <div class="form-group mb-0">
+            <label class="form-label">Cidade</label>
+            <input class="form-control" type="text" id="cidade" placeholder="Nome da cidade">
+          </div>
+          <div class="form-group mb-0">
+            <label class="form-label">Gerente</label>
+            <input class="form-control" type="text" id="gerente" placeholder="Nome do gerente">
+          </div>
+          <div class="form-group mb-0">
+            <label class="form-label">Status</label>
+            <select class="form-control" id="status">
+              <option value="">Selecione o status</option>
+              <option value="aprovado">Aprovado</option>
+              <option value="buscando">Buscando informações</option>
+              <option value="em-analise">Em análise</option>
+              <option value="quarentena">Quarentena</option>
+              <option value="reprovado">Reprovado</option>
+              <option value="saida-de-risco">Saída de risco</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. FATURAMENTO -->
+    <div class="section-card">
+      <div class="section-card-head">
+        <div class="section-card-title">Faturamento</div>
+      </div>
+      <div class="section-card-body">
+        <div class="grid-2">
+          <div class="form-group mb-0">
+            <label class="form-label">Faturamento Anual (R$)</label>
+            <input class="form-control" type="text" id="faturamento" placeholder="Ex: 11.000.000,00">
+          </div>
+          <div class="form-group mb-0">
+            <label class="form-label">Data do Relatório</label>
+            <input class="form-control" type="text" id="data-relatorio" placeholder="DD/MM/AAAA" maxlength="10">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2.5 LIMITES FINANCEIROS -->
+    <div class="section-card">
+      <div class="section-card-head">
+        <div class="section-card-title">Limites Financeiros</div>
+        <button type="button" class="btn btn-primary btn-sm" onclick="openLimitesModal()">
+          ⚙ Gerenciar Limites
+        </button>
+      </div>
+      <div class="section-card-body">
+        <div id="limites-summary" style="color:var(--text-muted);font-size:0.85rem;text-align:center;padding:16px 0;">
+          Nenhum limite configurado. Clique no botão acima para adicionar.
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. SÓCIOS -->
+    <div class="section-card">
+      <div class="section-card-head">
+        <div class="section-card-title">Sócios</div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="addSocio()">
+          + Adicionar Sócio
+        </button>
+      </div>
+      <div class="section-card-body">
+        <div id="socios-list"></div>
+        <div id="socios-empty" style="color:var(--text-muted);font-size:0.85rem;text-align:center;padding:16px 0;">
+          Nenhum sócio adicionado ainda.
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. ENDEREÇOS -->
+    <div class="section-card">
+      <div class="section-card-head">
+        <div class="section-card-title">Endereços</div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="addEndereco()">
+          + Adicionar Endereço
+        </button>
+      </div>
+      <div class="section-card-body">
+        <div id="enderecos-list"></div>
+        <div id="enderecos-empty" style="color:var(--text-muted);font-size:0.85rem;text-align:center;padding:16px 0;">
+          Nenhum endereço adicionado ainda.
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. DOCUMENTOS ADICIONAIS -->
+    <div class="section-card">
+      <div class="section-card-head">
+        <div class="section-card-title">Documentos Adicionais</div>
+      </div>
+      <div class="section-card-body">
+
+        <div class="doc-upload-list">
+
+          <!-- Consulta Serasa atualizada -->
+          <div class="doc-upload-item">
+            <div style="margin-bottom:12px;">
+              <span style="font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:var(--text-muted);">Consulta Serasa atualizada</span>
+            </div>
+            <div class="upload-zone" id="zone-consultaSerasa"
+              onclick="document.getElementById('input-consultaSerasa').click()"
+              ondragover="event.preventDefault();this.classList.add('drag-over')"
+              ondragleave="this.classList.remove('drag-over')"
+              ondrop="handleInlineDocDrop(event,'consultaSerasa')">
+              <div class="upload-zone-icon">📁</div>
+              <div class="upload-zone-text">Clique para selecionar ou arraste o arquivo aqui</div>
+              <div class="upload-zone-hint">PDF, Excel, Word, ZIP, imagens, vídeos e outros</div>
+            </div>
+            <input type="file" id="input-consultaSerasa" multiple style="display:none" accept="*/*"
+              onchange="handleInlineDocSelect(this,'consultaSerasa')">
+            <div class="doc-files-list" id="files-consultaSerasa"></div>
+          </div>
+
+          <!-- Faturamento -->
+          <div class="doc-upload-item">
+            <div style="margin-bottom:12px;">
+              <span style="font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:var(--text-muted);">Faturamento</span>
+            </div>
+            <div class="upload-zone" id="zone-faturamento"
+              onclick="document.getElementById('input-faturamento').click()"
+              ondragover="event.preventDefault();this.classList.add('drag-over')"
+              ondragleave="this.classList.remove('drag-over')"
+              ondrop="handleInlineDocDrop(event,'faturamento')">
+              <div class="upload-zone-icon">📁</div>
+              <div class="upload-zone-text">Clique para selecionar ou arraste o arquivo aqui</div>
+              <div class="upload-zone-hint">PDF, Excel, Word, ZIP, imagens, vídeos e outros</div>
+            </div>
+            <input type="file" id="input-faturamento" multiple style="display:none" accept="*/*"
+              onchange="handleInlineDocSelect(this,'faturamento')">
+            <div class="doc-files-list" id="files-faturamento"></div>
+          </div>
+
+          <!-- Balanço patrimonial -->
+          <div class="doc-upload-item">
+            <div style="margin-bottom:12px;">
+              <span style="font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:var(--text-muted);">Balanço patrimonial</span>
+            </div>
+            <div class="upload-zone" id="zone-balancoPatrimonial"
+              onclick="document.getElementById('input-balancoPatrimonial').click()"
+              ondragover="event.preventDefault();this.classList.add('drag-over')"
+              ondragleave="this.classList.remove('drag-over')"
+              ondrop="handleInlineDocDrop(event,'balancoPatrimonial')">
+              <div class="upload-zone-icon">📁</div>
+              <div class="upload-zone-text">Clique para selecionar ou arraste o arquivo aqui</div>
+              <div class="upload-zone-hint">PDF, Excel, Word, ZIP, imagens, vídeos e outros</div>
+            </div>
+            <input type="file" id="input-balancoPatrimonial" multiple style="display:none" accept="*/*"
+              onchange="handleInlineDocSelect(this,'balancoPatrimonial')">
+            <div class="doc-files-list" id="files-balancoPatrimonial"></div>
+          </div>
+
+          <!-- Endividamento -->
+          <div class="doc-upload-item">
+            <div style="margin-bottom:12px;">
+              <span style="font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:var(--text-muted);">Endividamento</span>
+            </div>
+            <div class="upload-zone" id="zone-endividamento"
+              onclick="document.getElementById('input-endividamento').click()"
+              ondragover="event.preventDefault();this.classList.add('drag-over')"
+              ondragleave="this.classList.remove('drag-over')"
+              ondrop="handleInlineDocDrop(event,'endividamento')">
+              <div class="upload-zone-icon">📁</div>
+              <div class="upload-zone-text">Clique para selecionar ou arraste o arquivo aqui</div>
+              <div class="upload-zone-hint">PDF, Excel, Word, ZIP, imagens, vídeos e outros</div>
+            </div>
+            <input type="file" id="input-endividamento" multiple style="display:none" accept="*/*"
+              onchange="handleInlineDocSelect(this,'endividamento')">
+            <div class="doc-files-list" id="files-endividamento"></div>
+          </div>
+
+          <!-- Relatório de visita completo -->
+          <div class="doc-upload-item">
+            <div style="margin-bottom:12px;">
+              <span style="font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:var(--text-muted);">Relatório de visita completo</span>
+            </div>
+            <div class="upload-zone" id="zone-relatorioVisita"
+              onclick="document.getElementById('input-relatorioVisita').click()"
+              ondragover="event.preventDefault();this.classList.add('drag-over')"
+              ondragleave="this.classList.remove('drag-over')"
+              ondrop="handleInlineDocDrop(event,'relatorioVisita')">
+              <div class="upload-zone-icon">📁</div>
+              <div class="upload-zone-text">Clique para selecionar ou arraste o arquivo aqui</div>
+              <div class="upload-zone-hint">PDF, Excel, Word, ZIP, imagens, vídeos e outros</div>
+            </div>
+            <input type="file" id="input-relatorioVisita" multiple style="display:none" accept="*/*"
+              onchange="handleInlineDocSelect(this,'relatorioVisita')">
+            <div class="doc-files-list" id="files-relatorioVisita"></div>
+          </div>
+
+          <!-- POC de expansão anexado -->
+          <div class="doc-upload-item">
+            <div style="margin-bottom:12px;">
+              <span style="font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:var(--text-muted);">POC de expansão anexado</span>
+            </div>
+            <div class="upload-zone" id="zone-pocExpansao"
+              onclick="document.getElementById('input-pocExpansao').click()"
+              ondragover="event.preventDefault();this.classList.add('drag-over')"
+              ondragleave="this.classList.remove('drag-over')"
+              ondrop="handleInlineDocDrop(event,'pocExpansao')">
+              <div class="upload-zone-icon">📁</div>
+              <div class="upload-zone-text">Clique para selecionar ou arraste o arquivo aqui</div>
+              <div class="upload-zone-hint">PDF, Excel, Word, ZIP, imagens, vídeos e outros</div>
+            </div>
+            <input type="file" id="input-pocExpansao" multiple style="display:none" accept="*/*"
+              onchange="handleInlineDocSelect(this,'pocExpansao')">
+            <div class="doc-files-list" id="files-pocExpansao"></div>
+          </div>
+
+          <!-- Comunicação disponível -->
+          <div class="doc-upload-item">
+            <div style="margin-bottom:12px;">
+              <span style="font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:var(--text-muted);">Comunicação disponível</span>
+            </div>
+            <div class="upload-zone" id="zone-comunicacaoDisponivel"
+              onclick="document.getElementById('input-comunicacaoDisponivel').click()"
+              ondragover="event.preventDefault();this.classList.add('drag-over')"
+              ondragleave="this.classList.remove('drag-over')"
+              ondrop="handleInlineDocDrop(event,'comunicacaoDisponivel')">
+              <div class="upload-zone-icon">📁</div>
+              <div class="upload-zone-text">Clique para selecionar ou arraste o arquivo aqui</div>
+              <div class="upload-zone-hint">PDF, Excel, Word, ZIP, imagens, vídeos e outros</div>
+            </div>
+            <input type="file" id="input-comunicacaoDisponivel" multiple style="display:none" accept="*/*"
+              onchange="handleInlineDocSelect(this,'comunicacaoDisponivel')">
+            <div class="doc-files-list" id="files-comunicacaoDisponivel"></div>
+          </div>
+
+        </div>
+
+        <hr class="divider">
+
+        <!-- UPLOAD GERAL -->
+        <div style="margin-bottom:10px;">
+          <div style="margin-bottom:12px;">
+            <span style="font-size:0.8rem;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:var(--text-muted);">Outros Documentos Gerais</span>
+          </div>
+          <div id="upload-zone" class="upload-zone"
+            onclick="document.getElementById('file-input').click()"
+            ondragover="event.preventDefault();this.classList.add('drag-over')"
+            ondragleave="this.classList.remove('drag-over')"
+            ondrop="handleFileDrop(event)">
+            <div class="upload-zone-icon">📁</div>
+            <div id="upload-zone-text" class="upload-zone-text">Clique para selecionar ou arraste arquivos aqui</div>
+            <div class="upload-zone-hint">PDF, Excel, Word, ZIP, imagens, vídeos e outros</div>
+          </div>
+          <input type="file" id="file-input" multiple style="display:none" onchange="handleFileSelect(this)">
+          <div id="files-list" style="margin-top:10px;"></div>
+        </div>
+      </div>
+    </div>
+
+
+  </form><!-- end form -->
+</main>
+
+<!-- STICKY ACTIONS -->
+<div class="sticky-actions">
+  <a href="dashboard.html" class="btn btn-outline">Cancelar</a>
+  <button type="button" class="btn btn-primary" id="btn-save" onclick="saveForm()">
+    <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+    Salvar Cliente
+  </button>
+</div>
+
+<!-- MODAL LIMITES FINANCEIROS -->
+<div id="limites-modal-bg" class="modal-bg hidden" style="z-index:2000;" onclick="closeLimitesModal(event)">
+  <div class="limites-modal-box" onclick="event.stopPropagation()">
+    <div class="limites-modal-header">
+      <h2 class="limites-modal-title">Limites Financeiros</h2>
+      <button type="button" class="btn-close" onclick="closeLimitesModal()">✕</button>
+    </div>
+    
+    <div class="limites-modal-body">
+      <div class="limites-grid">
+        <!-- LIMITE -->
+        <div class="limite-section">
+          <div class="limite-section-title">Limite</div>
+          <div class="form-group mb-0">
+            <label class="form-label">Limite (R$)</label>
+            <input class="form-control" type="text" data-limite="limite" placeholder="0,00">
+          </div>
+          <div class="form-group mb-0">
+            <label class="form-label">Taxa (%)</label>
+            <input class="form-control" type="text" data-limite="taxaLimite" placeholder="0,00">
+          </div>
+        </div>
+
+        <!-- TRANCHE -->
+        <div class="limite-section">
+          <div class="limite-section-title">Tranche</div>
+          <div class="form-group mb-0">
+            <label class="form-label">Tranche (R$)</label>
+            <input class="form-control" type="text" data-limite="tranche" placeholder="0,00">
+          </div>
+        </div>
+
+        <!-- DUPLICATA -->
+        <div class="limite-section">
+          <div class="limite-section-title">Duplicata</div>
+          <div class="form-group mb-0">
+            <label class="form-label">Duplicata (R$)</label>
+            <input class="form-control" type="text" data-limite="duplicata" placeholder="0,00">
+          </div>
+          <div class="form-group mb-0">
+            <label class="form-label">Taxa Duplicata (%)</label>
+            <input class="form-control" type="text" data-limite="taxaDuplicata" placeholder="0,00">
+          </div>
+        </div>
+
+        <!-- INTRAGRUPO -->
+        <div class="limite-section">
+          <div class="limite-section-title">Intragrupo</div>
+          <div class="form-group mb-0">
+            <label class="form-label">Intragrupo (R$)</label>
+            <input class="form-control" type="text" data-limite="intragrupo" placeholder="0,00">
+          </div>
+          <div class="form-group mb-0">
+            <label class="form-label">Taxa Intragrupo (%)</label>
+            <input class="form-control" type="text" data-limite="taxaIntragrupo" placeholder="0,00">
+          </div>
+        </div>
+
+        <!-- CCB -->
+        <div class="limite-section">
+          <div class="limite-section-title">CCB</div>
+          <div class="form-group mb-0">
+            <label class="form-label">CCB (R$)</label>
+            <input class="form-control" type="text" data-limite="ccb" placeholder="0,00">
+          </div>
+          <div class="form-group mb-0">
+            <label class="form-label">Taxa CCB (%)</label>
+            <input class="form-control" type="text" data-limite="taxaCcb" placeholder="0,00">
+          </div>
+        </div>
+
+        <!-- COMISSÁRIA -->
+        <div class="limite-section">
+          <div class="limite-section-title">Comissária</div>
+          <div class="form-group mb-0">
+            <label class="form-label">Comissária (R$)</label>
+            <input class="form-control" type="text" data-limite="comissaria" placeholder="0,00">
+          </div>
+          <div class="form-group mb-0">
+            <label class="form-label">Taxa Comissária (%)</label>
+            <input class="form-control" type="text" data-limite="taxaComissaria" placeholder="0,00">
+          </div>
+        </div>
+
+        <!-- OBSERVAÇÕES -->
+        <div class="limite-section limite-section-full">
+          <div class="limite-section-title">Observações</div>
+          <div class="form-group mb-0">
+            <label class="form-label">Observações</label>
+            <textarea class="form-control" data-limite="observacoes" placeholder="Adicione observações sobre os limites configurados..." style="min-height:100px;resize:vertical;"></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="limites-modal-actions">
+      <button type="button" class="btn btn-outline" onclick="closeLimitesModal()">Cancelar</button>
+      <button type="button" class="btn btn-primary" onclick="saveLimites()">Salvar Limites</button>
+    </div>
+  </div>
+
+<!-- MODAL: UPLOAD ESPECÍFICO -->
+<div class="modal-bg hidden" id="doc-upload-modal-bg" onclick="closeDocUploadModal(event)">
+  <div class="limites-modal-box" style="max-width:520px;" onclick="event.stopPropagation()">
+    <div class="limites-modal-header">
+      <h2 id="doc-upload-title">📎 Anexar Documento</h2>
+      <button type="button" class="btn-close" onclick="closeDocUploadModal()">✕</button>
+    </div>
+    
+    <div class="limites-modal-content">
+      <div id="doc-upload-zone"
+        style="border:2px dashed var(--border);border-radius:8px;padding:28px 16px;text-align:center;cursor:pointer;transition:border-color 0.2s;"
+        onclick="document.getElementById('doc-file-input').click()"
+        ondragover="event.preventDefault();this.style.borderColor='var(--primary)'"
+        ondragleave="this.style.borderColor=''"
+        ondrop="handleDocFileDrop(event)">
+        <div style="font-size:2.5rem;margin-bottom:8px;">📁</div>
+        <div id="doc-upload-zone-text" style="color:var(--text-muted);font-size:0.875rem;font-weight:500;">Clique para selecionar ou arraste arquivos aqui</div>
+        <div style="color:var(--text-muted);font-size:0.75rem;margin-top:4px;">PDF, Excel, Word, ZIP, imagens, vídeos, áudios e outros</div>
+      </div>
+      <input type="file" id="doc-file-input" multiple style="display:none" accept="*/*" onchange="handleDocFileSelect(this)">
+      <div id="doc-files-list" style="margin-top:12px;max-height:220px;overflow-y:auto;"></div>
+    </div>
+
+    <div class="limites-modal-actions">
+      <button type="button" class="btn btn-primary" onclick="closeDocUploadModal()" style="min-width:120px;">✓ Concluir</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/utils.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/db.js"></script>
+<script src="js/form.js"></script>
+</body>
+</html>

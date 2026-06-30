@@ -1,0 +1,19 @@
+# Dependency directories
+node_modules/
+jspm_packages/
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# Server backups (we don't want to bloat github if they are huge, but user said "backup externo", they are already in data/backups. Let's not ignore them unless they want to, but it's fine to keep them for now)
+# nodejs/data/backups/
+# nodejs/data/uploads/
+
+# OS files
+.DS_Store
+Thumbs.db

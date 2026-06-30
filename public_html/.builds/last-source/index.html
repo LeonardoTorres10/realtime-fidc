@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Real Time FIDC — Login</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body { background: var(--dark); }
+    .login-page { align-items: stretch; }
+    .login-right { box-shadow: -8px 0 40px rgba(0,0,0,0.3); }
+    .login-footer {
+      margin-top: 28px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+    .pw-hint {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+<div class="login-page">
+  <!-- LEFT BRANDING -->
+  <div class="login-left">
+    <div class="login-branding">
+      <img src="img/logo.png" alt="Real Time FIDC" style="height:160px;width:auto;filter:brightness(1.1);">
+      <div class="login-tagline">
+        Sistema de Gestão de Clientes<br>
+        Real Time FIDC
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT FORM -->
+  <div class="login-right">
+    <div style="margin-bottom: 36px;">
+      <img src="img/logo.png" alt="Real Time FIDC" style="height:60px;width:auto;">
+    </div>
+    <div class="login-title">Acesso ao sistema</div>
+    <div class="login-subtitle">Entre com suas credenciais para continuar</div>
+
+    <form id="login-form">
+      <div class="form-group">
+        <label class="form-label" for="username">Usuário</label>
+        <input class="form-control" type="text" id="username" placeholder="Digite seu usuário" autocomplete="username" autofocus>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="password">Senha</label>
+        <div class="input-wrap">
+          <input class="form-control" type="password" id="password" placeholder="Digite sua senha" autocomplete="current-password">
+          <span class="input-icon-right" id="toggle-pw">👁</span>
+        </div>
+        <div class="pw-hint" id="pw-hint" style="display:none;color:#E55;"></div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full btn-lg" id="btn-login">Entrar</button>
+    </form>
+
+    <div class="login-footer">
+      Real Time FIDC &copy; 2026 &mdash; Acesso restrito
+    </div>
+  </div>
+</div>
+
+<script src="js/utils.js"></script>
+<script src="js/auth.js"></script>
+<script>
+  // If already logged in, redirect to dashboard
+  if (isLoggedIn()) window.location.href = 'dashboard.html';
+
+  // Password toggle
+  document.getElementById('toggle-pw').addEventListener('click', () => {
+    const pw = document.getElementById('password');
+    pw.type = pw.type === 'password' ? 'text' : 'password';
+  });
+
+  // Login form
+  document.getElementById('login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const user = document.getElementById('username').value;
+    const pass = document.getElementById('password').value;
+    const hint = document.getElementById('pw-hint');
+    const btn = document.getElementById('btn-login');
+
+    if (!user || !pass) {
+      hint.textContent = 'Preencha todos os campos.';
+      hint.style.display = 'block';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Verificando...';
+
+    const ok = await login(user, pass);
+    if (ok) {
+      const params = new URLSearchParams(window.location.search);
+      const next = params.get('next');
+      window.location.href = next && next.includes('dashboard') ? next : 'dashboard.html';
+    } else {
+      hint.textContent = 'Usuário ou senha incorretos.';
+      hint.style.display = 'block';
+      btn.disabled = false;
+      btn.textContent = 'Entrar';
+      document.getElementById('password').value = '';
+      document.getElementById('password').focus();
+    }
+  });
+</script>
+</body>
+</html>
